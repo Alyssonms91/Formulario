@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pesquisa de Satisfação — Atendimento ao Cliente</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --card: #fffdf8;
+    --ink: #1a1410;
+    --muted: #7a6f62;
+    --accent: #c8622a;
+    --accent2: #2a6bc8;
+    --line: #ddd5c5;
+    --star-on: #e8a020;
+    --star-off: #ddd5c5;
+    --green: #2d7a4f;
+    --radius: 2px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 40px 16px 80px;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(200,98,42,0.07) 0%, transparent 50%),
+      radial-gradient(circle at 80% 90%, rgba(42,107,200,0.05) 0%, transparent 50%);
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 14px;
+    border-radius: 999px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 42px);
+    line-height: 1.2;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 300;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  .divider {
+    width: 48px;
+    height: 2px;
+    background: var(--accent);
+    margin: 24px auto 0;
+  }
+
+  .section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 20px;
+    animation: fadeUp 0.5s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .section::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--accent);
+    border-radius: 2px 0 0 2px;
+  }
+
+  .section:nth-child(2)::before { background: var(--accent2); }
+  .section:nth-child(3)::before { background: var(--green); }
+  .section:nth-child(4)::before { background: #8b4ac8; }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--ink);
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .field {
+    margin-bottom: 22px;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+
+  label .req { color: var(--accent); margin-left: 2px; }
+
+  input[type="text"],
+  input[type="email"],
+  textarea,
+  select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  input[type="text"]:focus,
+  input[type="email"]:focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(200,98,42,0.1);
+  }
+
+  textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+
+  /* Star Rating */
+  .star-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .star-group input { display: none; }
+
+  .star-group label {
+    font-size: 28px;
+    cursor: pointer;
+    color: var(--star-off);
+    transition: color 0.15s, transform 0.1s;
+    margin: 0;
+    line-height: 1;
+    padding: 2px;
+  }
+
+  .star-group label:hover,
+  .star-group label:hover ~ label,
+  .star-group input:checked ~ label {
+    color: var(--star-on);
+  }
+
+  .star-group { flex-direction: row-reverse; justify-content: flex-end; }
+  .star-group label:hover,
+  .star-group label:hover ~ label { color: var(--star-on); }
+  .star-group input:checked ~ label { color: var(--star-on); }
+
+  .star-wrap { display: flex; flex-direction: column; gap: 6px; }
+  .star-caption { font-size: 12px; color: var(--muted); }
+
+  /* Scale 1-10 NPS */
+  .nps-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .nps-group input { display: none; }
+
+  .nps-group label {
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .nps-group input:checked + label {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  .nps-group label:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .nps-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* Radio / Checkbox */
+  .options-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .option-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .option-item:hover { border-color: var(--accent); background: rgba(200,98,42,0.04); }
+
+  .option-item input[type="radio"],
+  .option-item input[type="checkbox"] {
+    width: 16px; height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  /* Submit */
+  .submit-wrap {
+    text-align: center;
+    margin-top: 32px;
+    animation: fadeUp 0.5s 0.3s ease both;
+  }
+
+  .btn-submit {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 16px 56px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 16px rgba(200,98,42,0.25);
+  }
+
+  .btn-submit:hover {
+    background: #a84e20;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(200,98,42,0.35);
+  }
+
+  .btn-submit:active { transform: translateY(0); }
+
+  .note { font-size: 12px; color: var(--muted); margin-top: 12px; }
+
+  /* Success */
+  .success-card {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 56px 32px;
+    text-align: center;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .success-icon {
+    width: 64px; height: 64px;
+    background: var(--green);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 28px;
+  }
+
+  .success-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    margin-bottom: 12px;
+  }
+
+  .success-card p { color: var(--muted); font-size: 15px; }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section:nth-child(1) { animation-delay: 0.1s; }
+  .section:nth-child(2) { animation-delay: 0.2s; }
+  .section:nth-child(3) { animation-delay: 0.3s; }
+  .section:nth-child(4) { animation-delay: 0.4s; }
+
+  @media (max-width: 500px) {
+    .section { padding: 24px 18px; }
+    .nps-group label { width: 36px; height: 36px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="tag">Pesquisa de Satisfação</div>
+    <h1>Como foi sua<br>experiência conosco?</h1>
+    <p class="subtitle">Sua opinião é fundamental para continuarmos melhorando o nosso atendimento. Leva menos de 3 minutos.</p>
+    <div class="divider"></div>
+  </header>
+
+  <form id="form">
+
+    <!-- IDENTIFICAÇÃO -->
+    <div class="section">
+      <div class="section-label">Seção 1</div>
+      <div class="section-title">Identificação do Representante</div>
+
+      <div class="field">
+        <label>Nome completo <span class="req">*</span></label>
+        <input type="text" name="nome" placeholder="Seu nome" required>
+      </div>
+      <div class="field">
+        <label>E-mail <span class="req">*</span></label>
+        <input type="email" name="email" placeholder="seu@email.com" required>
+      </div>
+      <div class="field">
+        <label>Região / Território de atuação <span class="req">*</span></label>
+        <input type="text" name="regiao" placeholder="Ex: Sul, Sudeste, Norte..." required>
+      </div>
+      <div class="field">
+        <label>Data do atendimento avaliado</label>
+        <input type="text" name="data_atendimento" placeholder="DD/MM/AAAA">
+      </div>
+    </div>
+
+    <!-- ATENDIMENTO GERAL -->
+    <div class="section">
+      <div class="section-label">Seção 2</div>
+      <div class="section-title">Atendimento ao Cliente</div>
+
+      <div class="field">
+        <label>Rapidez no atendimento <span class="req">*</span></label>
+        <div class="star-wrap">
+          <div class="star-group">
+            <input type="radio" name="rapidez" id="r5" value="5"><label for="r5">★</label>
+            <input type="radio" name="rapidez" id="r4" value="4"><label for="r4">★</label>
+            <input type="radio" name="rapidez" id="r3" value="3"><label for="r3">★</label>
+            <input type="radio" name="rapidez" id="r2" value="2"><label for="r2">★</label>
+            <input type="radio" name="rapidez" id="r1" value="1"><label for="r1">★</label>
+          </div>
+          <span class="star-caption">1 = Muito ruim &nbsp;·&nbsp; 5 = Excelente</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Cordialidade e profissionalismo <span class="req">*</span></label>
+        <div class="star-wrap">
+          <div class="star-group">
+            <input type="radio" name="cordialidade" id="c5" value="5"><label for="c5">★</label>
+            <input type="radio" name="cordialidade" id="c4" value="4"><label for="c4">★</label>
+            <input type="radio" name="cordialidade" id="c3" value="3"><label for="c3">★</label>
+            <input type="radio" name="cordialidade" id="c2" value="2"><label for="c2">★</label>
+            <input type="radio" name="cordialidade" id="c1" value="1"><label for="c1">★</label>
+          </div>
+          <span class="star-caption">1 = Muito ruim &nbsp;·&nbsp; 5 = Excelente</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Resolução do problema / Efetividade <span class="req">*</span></label>
+        <div class="star-wrap">
+          <div class="star-group">
+            <input type="radio" name="resolucao" id="re5" value="5"><label for="re5">★</label>
+            <input type="radio" name="resolucao" id="re4" value="4"><label for="re4">★</label>
+            <input type="radio" name="resolucao" id="re3" value="3"><label for="re3">★</label>
+            <input type="radio" name="resolucao" id="re2" value="2"><label for="re2">★</label>
+            <input type="radio" name="resolucao" id="re1" value="1"><label for="re1">★</label>
+          </div>
+          <span class="star-caption">1 = Muito ruim &nbsp;·&nbsp; 5 = Excelente</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Canal de atendimento utilizado</label>
+        <div class="options-list">
+          <label class="option-item"><input type="radio" name="canal" value="telefone"> Telefone</label>
+          <label class="option-item"><input type="radio" name="canal" value="whatsapp"> WhatsApp</label>
+          <label class="option-item"><input type="radio" name="canal" value="email_canal"> E-mail</label>
+          <label class="option-item"><input type="radio" name="canal" value="presencial"> Presencial</label>
+          <label class="option-item"><input type="radio" name="canal" value="plataforma"> Plataforma / Sistema</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUTO / SERVIÇO -->
+    <div class="section">
+      <div class="section-label">Seção 3</div>
+      <div class="section-title">Produto e Serviço</div>
+
+      <div class="field">
+        <label>Qualidade do produto / serviço entregue <span class="req">*</span></label>
+        <div class="star-wrap">
+          <div class="star-group">
+            <input type="radio" name="qualidade" id="q5" value="5"><label for="q5">★</label>
+            <input type="radio" name="qualidade" id="q4" value="4"><label for="q4">★</label>
+            <input type="radio" name="qualidade" id="q3" value="3"><label for="q3">★</label>
+            <input type="radio" name="qualidade" id="q2" value="2"><label for="q2">★</label>
+            <input type="radio" name="qualidade" id="q1" value="1"><label for="q1">★</label>
+          </div>
+          <span class="star-caption">1 = Muito ruim &nbsp;·&nbsp; 5 = Excelente</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Prazo de entrega / cumprimento do combinado <span class="req">*</span></label>
+        <div class="star-wrap">
+          <div class="star-group">
+            <input type="radio" name="prazo" id="p5" value="5"><label for="p5">★</label>
+            <input type="radio" name="prazo" id="p4" value="4"><label for="p4">★</label>
+            <input type="radio" name="prazo" id="p3" value="3"><label for="p3">★</label>
+            <input type="radio" name="prazo" id="p2" value="2"><label for="p2">★</label>
+            <input type="radio" name="prazo" id="p1" value="1"><label for="p1">★</label>
+          </div>
+          <span class="star-caption">1 = Muito ruim &nbsp;·&nbsp; 5 = Excelente</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>O produto/serviço atendeu às expectativas do cliente?</label>
+        <div class="options-list">
+          <label class="option-item"><input type="radio" name="expectativas" value="superou"> ✅ Superou as expectativas</label>
+          <label class="option-item"><input type="radio" name="expectativas" value="atendeu"> 👍 Atendeu plenamente</label>
+          <label class="option-item"><input type="radio" name="expectativas" value="parcial"> ⚠️ Atendeu parcialmente</label>
+          <label class="option-item"><input type="radio" name="expectativas" value="nao"> ❌ Não atendeu</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- PÓS-VENDA E SUPORTE TÉCNICO -->
+    <div class="section">
+      <div class="section-label">Seção 4</div>
+      <div class="section-title">Pós-venda e Suporte Técnico</div>
+
+      <div class="field">
+        <label>Qualidade do suporte técnico recebido <span class="req">*</span></label>
+        <div class="star-wrap">
+          <div class="star-group">
+            <input type="radio" name="suporte" id="s5" value="5"><label for="s5">★</label>
+            <input type="radio" name="suporte" id="s4" value="4"><label for="s4">★</label>
+            <input type="radio" name="suporte" id="s3" value="3"><label for="s3">★</label>
+            <input type="radio" name="suporte" id="s2" value="2"><label for="s2">★</label>
+            <input type="radio" name="suporte" id="s1" value="1"><label for="s1">★</label>
+          </div>
+          <span class="star-caption">1 = Muito ruim &nbsp;·&nbsp; 5 = Excelente</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Acompanhamento pós-venda <span class="req">*</span></label>
+        <div class="star-wrap">
+          <div class="star-group">
+            <input type="radio" name="posvenda" id="pv5" value="5"><label for="pv5">★</label>
+            <input type="radio" name="posvenda" id="pv4" value="4"><label for="pv4">★</label>
+            <input type="radio" name="posvenda" id="pv3" value="3"><label for="pv3">★</label>
+            <input type="radio" name="posvenda" id="pv2" value="2"><label for="pv2">★</label>
+            <input type="radio" name="posvenda" id="pv1" value="1"><label for="pv1">★</label>
+          </div>
+          <span class="star-caption">1 = Muito ruim &nbsp;·&nbsp; 5 = Excelente</span>
+        </div>
+      </div>
+
+      <!-- NPS -->
+      <div class="field">
+        <label>De 0 a 10, qual a probabilidade de você indicar nossos serviços a outro cliente? <span class="req">*</span></label>
+        <div class="nps-group">
+          <input type="radio" name="nps" id="n0" value="0"><label for="n0">0</label>
+          <input type="radio" name="nps" id="n1" value="1"><label for="n1">1</label>
+          <input type="radio" name="nps" id="n2" value="2"><label for="n2">2</label>
+          <input type="radio" name="nps" id="n3" value="3"><label for="n3">3</label>
+          <input type="radio" name="nps" id="n4" value="4"><label for="n4">4</label>
+          <input type="radio" name="nps" id="n5" value="5"><label for="n5">5</label>
+          <input type="radio" name="nps" id="n6" value="6"><label for="n6">6</label>
+          <input type="radio" name="nps" id="n7" value="7"><label for="n7">7</label>
+          <input type="radio" name="nps" id="n8" value="8"><label for="n8">8</label>
+          <input type="radio" name="nps" id="n9" value="9"><label for="n9">9</label>
+          <input type="radio" name="nps" id="n10" value="10"><label for="n10">10</label>
+        </div>
+        <div class="nps-labels">
+          <span>0 — Não indicaria</span>
+          <span>10 — Com certeza indicaria</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Pontos que precisam de melhoria (marque todos que aplicar)</label>
+        <div class="options-list">
+          <label class="option-item"><input type="checkbox" name="melhoria" value="tempo_resposta"> Tempo de resposta</label>
+          <label class="option-item"><input type="checkbox" name="melhoria" value="conhecimento_tecnico"> Conhecimento técnico da equipe</label>
+          <label class="option-item"><input type="checkbox" name="melhoria" value="comunicacao"> Comunicação e clareza</label>
+          <label class="option-item"><input type="checkbox" name="melhoria" value="follow_up"> Acompanhamento / Follow-up</label>
+          <label class="option-item"><input type="checkbox" name="melhoria" value="preco"> Preço / Condições comerciais</label>
+          <label class="option-item"><input type="checkbox" name="melhoria" value="entrega"> Prazo de entrega</label>
+          <label class="option-item"><input type="checkbox" name="melhoria" value="nenhum"> Nenhum — estou satisfeito(a)</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Comentários, sugestões ou elogios</label>
+        <textarea name="comentarios" placeholder="Escreva aqui sua mensagem para nossa equipe..."></textarea>
+      </div>
+    </div>
+
+    <div class="submit-wrap">
+      <button type="submit" class="btn-submit">Enviar Pesquisa →</button>
+      <p class="note">Suas respostas são confidenciais e utilizadas apenas para melhoria contínua.</p>
+    </div>
+
+  </form>
+
+  <!-- SUCCESS -->
+  <div class="success-card" id="success">
+    <div class="success-icon">✓</div>
+    <h2>Obrigado pelo seu feedback!</h2>
+    <p>Suas respostas foram registradas com sucesso.<br>Elas são muito importantes para continuarmos evoluindo.</p>
+  </div>
+
+</div>
+
+<script>
+  document.getElementById('form').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    // Collect all data
+    const data = new FormData(this);
+    const obj = {};
+    data.forEach((v, k) => {
+      if (obj[k]) {
+        obj[k] = [].concat(obj[k], v);
+      } else {
+        obj[k] = v;
+      }
+    });
+
+    console.log('Respostas:', obj);
+
+    // Show success
+    this.style.display = 'none';
+    document.getElementById('success').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>
